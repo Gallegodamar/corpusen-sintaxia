@@ -1,38 +1,41 @@
 
-const CACHE_NAME = 'aditzak-cache-v1';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './verbs.json',
-  'https://cdn.tailwindcss.com'
-];
+const CACHE_NAME = 'aditzak-cache-v2';
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      )
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      // Retorna el recurso de la caché si existe, si no, lo busca en la red
-      return response || fetch(event.request).then((fetchResponse) => {
-        return caches.open(CACHE_NAME).then((cache) => {
-          // Solo cacheamos recursos locales o de confianza (verbs.json)
-          if (event.request.url.includes('verbs.json')) {
-            cache.put(event.request, fetchResponse.clone());
-          }
-          return fetchResponse;
-        });
-      });
-    }).catch(() => {
-      // Fallback simple si no hay red ni caché
-      if (event.request.mode === 'navigate') {
-        return caches.match('./index.html');
-      }
-    })
-  );
+  // SOLO cacheamos verbs.json (datos)
+  if (event.request.url.includes('verbs.json')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        fetch(event.request)
+          .then((response) => {
+            cache.put(event.request, response.clone());
+            return response;
+          })
+          .catch(() => cache.match(event.request))
+      )
+    );
+    return;
+  }
+
+  // El resto: siempre red (SPA + Vercel)
+  event.respondWith(fetch(event.request));
 });
