@@ -1,0 +1,18 @@
+
+{
+  "short_name": "Aditzak",
+  "name": "Euskal Aditzak - Ikasteko Tresna",
+  "description": "Euskal aditzak eta hauen laguntzaileak estatistiken bidez ikasteko aplikazioa.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/197/197593.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#4f46e5",
+  "background_color": "#f8fafc"
+}
