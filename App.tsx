@@ -16,7 +16,7 @@ function App() {
   useEffect(() => {
     const loadVerbs = async () => {
       try {
-        const response = await fetch('./verbs.json');
+        const response = await fetch('/verbs.json');
         const data = await response.json();
         const validData = data.filter((v: VerbData) => v.Aditza !== null);
         setAllVerbs(validData);
