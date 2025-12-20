@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { VerbData } from './types';
 import VerbCard from './components/VerbCard';
@@ -13,20 +12,25 @@ function App() {
   const [verbPool, setVerbPool] = useState<VerbData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // ✅ NUEVO: toggle Top 1000
+  const [top1000Only, setTop1000Only] = useState(false);
+
   useEffect(() => {
     const loadVerbs = async () => {
       try {
+        // ✅ IMPORTANTE para Vercel: ruta absoluta desde la raíz
         const response = await fetch('/verbs.json');
         const data = await response.json();
         const validData = data.filter((v: VerbData) => v.Aditza !== null);
+
         setAllVerbs(validData);
-        
+
         const shuffled = shuffle([...validData]);
         setCurrentVerbs(shuffled.slice(0, 3));
         setVerbPool(shuffled.slice(3));
         setIsLoading(false);
       } catch (error) {
-        console.error("Errorea datuak kargatzean:", error);
+        console.error('Errorea datuak kargatzean:', error);
         setIsLoading(false);
       }
     };
@@ -47,48 +51,66 @@ function App() {
     return newArray;
   };
 
-  const getFilteredBaseList = useCallback((filter: FilterType, sourceList: VerbData[]) => {
-    if (filter === 'all') return [...sourceList];
-    const key = `% ${filter}` as keyof VerbData;
-    const threshold = (filter === 'dio' || filter === 'zaio') ? 10 : 50;
-    return sourceList.filter(verb => {
-      const val = verb[key];
-      return typeof val === 'string' && parsePercentage(val) > threshold;
-    });
-  }, []);
+  // ✅ NUEVO: lista Top 1000 según "denera" (más usos)
+  const top1000List = useMemo(() => {
+    if (!allVerbs.length) return [];
+    const sorted = [...allVerbs].sort((a, b) => (Number(b.denera) || 0) - (Number(a.denera) || 0));
+    return sorted.slice(0, 1000);
+  }, [allVerbs]);
 
-  const nextVerbs = useCallback((filter: FilterType = activeFilter, reset: boolean = false) => {
-    if (allVerbs.length === 0) return;
+  // ✅ Fuente real según toggle
+  const sourceVerbs = useMemo(() => (top1000Only ? top1000List : allVerbs), [top1000Only, top1000List, allVerbs]);
 
-    let pool = reset ? [] : [...verbPool];
-    const baseList = getFilteredBaseList(filter, allVerbs);
+  const getFilteredBaseList = useCallback(
+    (filter: FilterType, sourceList: VerbData[]) => {
+      if (filter === 'all') return [...sourceList];
 
-    if (reset || pool.length < 3 || filter !== activeFilter) {
-      pool = shuffle(baseList);
-    }
+      const key = `% ${filter}` as keyof VerbData;
+      const threshold = filter === 'dio' || filter === 'zaio' ? 10 : 50;
 
-    const selected = pool.slice(0, 3);
-    const remaining = pool.slice(3);
+      return sourceList.filter((verb) => {
+        const val = verb[key];
+        return typeof val === 'string' && parsePercentage(val) > threshold;
+      });
+    },
+    []
+  );
 
-    setCurrentVerbs(selected);
-    setVerbPool(remaining);
-    setActiveFilter(filter);
-    setSearchTerm('');
-  }, [activeFilter, verbPool, allVerbs, getFilteredBaseList]);
+  const nextVerbs = useCallback(
+    (filter: FilterType = activeFilter, reset: boolean = false) => {
+      if (sourceVerbs.length === 0) return;
+
+      let pool = reset ? [] : [...verbPool];
+      const baseList = getFilteredBaseList(filter, sourceVerbs);
+
+      if (reset || pool.length < 3 || filter !== activeFilter) {
+        pool = shuffle(baseList);
+      }
+
+      const selected = pool.slice(0, 3);
+      const remaining = pool.slice(3);
+
+      setCurrentVerbs(selected);
+      setVerbPool(remaining);
+      setActiveFilter(filter);
+      setSearchTerm('');
+    },
+    [activeFilter, verbPool, sourceVerbs, getFilteredBaseList]
+  );
 
   const searchResults = useMemo(() => {
     if (!searchTerm.trim()) return null;
-    return allVerbs
-      .filter(v => v.Aditza?.toLowerCase().includes(searchTerm.toLowerCase()))
+    return sourceVerbs
+      .filter((v) => v.Aditza?.toLowerCase().includes(searchTerm.toLowerCase()))
       .slice(0, 12);
-  }, [searchTerm, allVerbs]);
+  }, [searchTerm, sourceVerbs]);
 
   const filterButtons = [
     { type: 'all' as FilterType, label: 'guztiak' },
     { type: 'da' as FilterType, label: 'da' },
     { type: 'du' as FilterType, label: 'du' },
     { type: 'dio' as FilterType, label: 'dio' },
-    { type: 'zaio' as FilterType, label: 'zaio' },
+    { type: 'zaio' as FilterType, label: 'zaio' }
   ];
 
   const displayedVerbs = searchTerm.trim() ? searchResults : currentVerbs;
@@ -114,23 +136,34 @@ function App() {
                 <span className="text-red-500">euskal</span>
                 <span className="text-green-500">aditzak</span>
               </h1>
+
+              {/* ✅ NUEVO: indicador Top 1000 */}
+              <p className="text-[10px] sm:text-xs text-slate-400 font-mono mt-1">
+                {top1000Only ? 'Top 1000 aktibatuta' : 'Zerrenda osoa'}
+              </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 w-full lg:w-auto">
               <div className="relative w-full sm:w-64">
-                <input 
+                <input
                   type="text"
                   placeholder="bilatu..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 sm:py-3.5 rounded-xl sm:rounded-2xl border-2 border-slate-100 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500 transition-all text-xs sm:text-sm"
                 />
-                <svg className="absolute left-3 top-2.5 sm:top-4 h-4 w-4 text-slate-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  className="absolute left-3 top-2.5 sm:top-4 h-4 w-4 text-slate-300"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
-              
-              <button 
+
+              <button
                 onClick={() => nextVerbs(activeFilter)}
                 className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 sm:py-3.5 rounded-xl sm:rounded-2xl font-black transition-all shadow-lg active:scale-95 text-xs sm:text-sm"
               >
@@ -140,14 +173,33 @@ function App() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+            {/* ✅ NUEVO: botón Top 1000 */}
+            <button
+              onClick={() => {
+                const next = !top1000Only;
+                setTop1000Only(next);
+                // Resetea pool y cambia verbs inmediatamente al activar/desactivar
+                // (usamos microtask para asegurar que el estado haya cambiado)
+                setTimeout(() => nextVerbs(activeFilter, true), 0);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border-2 ${
+                top1000Only
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-white border-slate-100 text-slate-400'
+              }`}
+              title="Aukeratu 1000 erabilienak bakarrik"
+            >
+              top 1000
+            </button>
+
             {filterButtons.map((btn) => (
               <button
                 key={btn.type}
                 onClick={() => nextVerbs(btn.type, true)}
                 className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border-2 ${
                   activeFilter === btn.type && !searchTerm
-                  ? `bg-indigo-600 border-indigo-600 text-white` 
-                  : 'bg-white border-slate-100 text-slate-400'
+                    ? `bg-indigo-600 border-indigo-600 text-white`
+                    : 'bg-white border-slate-100 text-slate-400'
                 }`}
               >
                 {btn.label}
