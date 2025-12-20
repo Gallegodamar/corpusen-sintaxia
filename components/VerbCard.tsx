@@ -56,7 +56,6 @@ const VerbCard: React.FC<VerbCardProps> = ({ verb }) => {
         <a
           href={dictionaryUrl}
           target="_blank"
-          rel="noopener noreferrer"
           className="mt-4 sm:mt-6 flex items-center justify-center gap-2 w-full py-2.5 sm:py-3.5 px-4 rounded-xl sm:rounded-2xl bg-slate-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all group font-black text-[10px] sm:text-xs uppercase tracking-widest border border-indigo-100/50"
         >
           <span>hiztegian ikusi</span>
