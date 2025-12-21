@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { VerbData } from './types';
-import VerbCard from './components/VerbCard';
+import { VerbData } from '../types';
+import VerbCard from '../components/VerbCard';
 
 type FilterType = 'da' | 'du' | 'dio' | 'zaio' | 'all';
 
