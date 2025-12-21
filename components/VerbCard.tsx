@@ -67,21 +67,31 @@ const VerbCard: React.FC<VerbCardProps> = ({ verb }) => {
         </div>
       </div>
 
-      <div className="p-4 sm:p-6 flex-1 space-y-2 sm:space-y-3 bg-white">
-        {stats.map((stat, idx) => (
-          <div key={idx} className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border ${stat.color} flex flex-col transition-all`}>
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest opacity-80">{stat.label}</span>
-              <span className="text-base sm:text-lg font-black">{stat.percent}</span>
-            </div>
-            <div className="w-full bg-white/60 h-1.5 sm:h-2 rounded-full overflow-hidden border border-black/5">
-              <div 
-                className="h-full bg-current transition-all duration-1000 ease-out" 
-                style={{ width: stat.percent || '0%' }}
-              />
-            </div>
-          </div>
-        ))}
+      <div className="p-4 sm:p-6 flex-1 bg-white">
+  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+    {stats.map((stat, idx) => (
+      <div
+        key={idx}
+        className={`px-3 py-2 sm:px-3 sm:py-2.5 rounded-xl border ${stat.color} flex flex-col transition-all`}
+      >
+        <div className="flex items-center justify-between mb-0.5 leading-none">
+          <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+            {stat.label}
+          </span>
+          <span className="text-[12px] sm:text-sm font-black tabular-nums">
+            {stat.percent}
+          </span>
+        </div>
+
+        <div className="w-full bg-white/60 h-1 sm:h-1.5 rounded-full overflow-hidden border border-black/5">
+          <div
+            className="h-full bg-current transition-all duration-1000 ease-out"
+            style={{ width: stat.percent || '0%' }}
+          />
+        </div>
+      </div>
+    ))}
+  </div>
 
         {/* ✅ Diccionario: misma pestaña siempre */}
         <a
