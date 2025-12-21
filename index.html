@@ -1,6 +1,30 @@
 
 <!DOCTYPE html>
 <html lang="eu">
+  <style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Anima las cards cuando cambian */
+  .animate-fade-in > * {
+    animation: fadeInUp 0.18s ease-out both;
+  }
+
+  /* Respeta usuarios con reducir movimiento */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in > * {
+      animation: none !important;
+    }
+  }
+</style>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
