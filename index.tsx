@@ -1,14 +1,16 @@
-
 import React from 'react';
-import ReactDOM from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App';
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-  throw new Error("Could not find root element to mount to");
+// Asegúrate de que este div existe en index.html:
+// <div id="root"></div>
+const container = document.getElementById('root');
+
+if (!container) {
+  throw new Error('Root container missing in index.html');
 }
 
-const root = ReactDOM.createRoot(rootElement);
+const root = createRoot(container);
 root.render(
   <React.StrictMode>
     <App />
