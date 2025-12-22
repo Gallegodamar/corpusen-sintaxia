@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { VerbData } from '../types';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';import { VerbData } from '../types';
 
 type FilterType = 'da' | 'du' | 'dio' | 'zaio' | 'all';
 
